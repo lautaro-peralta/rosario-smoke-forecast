@@ -28,13 +28,14 @@ humo en Rosario ≈ fuente activa  ×  transporte hacia la ciudad  ×  poca disp
 |---|---|---|---|
 | Focos de calor + FRP | NASA FIRMS (VIIRS S-NPP/NOAA-20/21, MODIS) | API REST, `MAP_KEY` gratuita | Variable de fuente |
 | Meteorología histórica y pronóstico | Open-Meteo (archivo ERA5 + modelos de pronóstico) | API REST, sin clave | Transporte y dispersión |
-| Calidad de aire modelada (PM2.5, PM10) | Open-Meteo Air Quality (CAMS) | API REST, sin clave | **Baseline a superar** |
-| Etiqueta "hubo humo" | METAR del aeropuerto de Rosario (SAAR): código `FU` (humo), `HZ`, visibilidad | Archivo de Iowa Environmental Mesonet (verificar cobertura en Fase 1) | Verdad de campo |
-| PM2.5 medido | OpenAQ v3 / sensores de bajo costo | API con clave gratuita | Validación cruzada (si hay cobertura) |
+| Calidad de aire modelada (PM2.5, PM10) | Open-Meteo Air Quality (CAMS global, 0,4°) | API REST, sin clave; historia solo desde 2022–2023 | **Baseline a superar** (años previos: reanálisis CAMS EAC4, a evaluar) |
+| Etiqueta "hubo humo" | METAR del aeropuerto de Rosario (SAAR): código `FU` (humo), `HZ`, visibilidad | Iowa Environmental Mesonet (cobertura pendiente); plan B: NOAA ISD | Verdad de campo |
+| PM2.5 medido | Rosario **no tiene red continua**; sensores sueltos y red municipal en desarrollo | Variable | Opcional |
+| Fechas con humo publicadas | Estudios 2020–2022 (ver `docs/contexto.md`) | Papers | Validar las etiquetas METAR |
 | Nivel del río | INA / Prefectura (altura en puerto Rosario) | Descarga / scraping | Variable de fondo |
 | Aerosoles satelitales (opcional) | Sentinel-5P (índice de aerosoles), GOES-16 | Copernicus / NOAA | Etiquetado complementario |
 
-La idea original del proyecto es **usar METAR `FU` como etiqueta**: es un registro horario, oficial y de décadas, que nadie diseñó para esto pero sirve perfectamente.
+La idea original del proyecto es **usar METAR `FU` como etiqueta**: es un registro horario, oficial y de décadas, que nadie diseñó para esto pero sirve perfectamente. Como Rosario no tiene monitoreo continuo de PM2.5, además es la única verdad de campo larga disponible. Detalle de la verificación en `docs/fuentes.md`.
 
 ## 3. Herramientas
 
@@ -58,7 +59,7 @@ Regla: **no se agrega una librería hasta que la fase la necesite**.
 
 ### Cuentas a crear
 - NASA Earthdata + FIRMS `MAP_KEY`.
-- OpenAQ (API key).
+- (Opcional) OpenAQ, solo si aparecen sensores de Rosario.
 - (Opcional) Copernicus Climate Data Store.
 
 ## 4. Cronograma
@@ -68,7 +69,7 @@ Supuesto: **~6–8 h semanales**. Se ajusta tras la Fase 1 según el ritmo real.
 | Fase | Fechas | Objetivo técnico | Python que se aprende | Entregable |
 |---|---|---|---|---|
 | 0 · Setup | 18 dic – 4 ene | Entorno, repo, cuentas, lectura de contexto | Sintaxis, tipos, funciones, módulos, `uv` | Script "hola Delta" que lee coordenadas y calcula distancias |
-| 1 · Ingesta | 5 ene – 1 feb | Descargar FIRMS, Open-Meteo y METAR 2019–2026 | HTTP, JSON, `pathlib`, manejo de errores, `pandas` básico | `data/raw/` reproducible con un comando |
+| 1 · Ingesta | 5 ene – 1 feb | Primero: prueba de cobertura de SAAR. Después: descargar FIRMS, Open-Meteo y METAR 2019–2026 | HTTP, JSON, `pathlib`, manejo de errores, `pandas` básico | `data/raw/` reproducible con un comando |
 | 2 · Exploración y etiquetas | 2 feb – 1 mar | Definir "evento de humo"; mapas de focos; rosa de vientos en días con humo | `groupby`, fechas y zonas horarias, `matplotlib`, `geopandas` | Notebook de EDA + dataset etiquetado |
 | 3 · Baseline físico | 2 mar – 5 abr | Regla: focos activos ∧ viento del sector Delta ∧ PBL baja; luego trayectorias simples | `numpy`, vectorización, tests con `pytest` | Baseline con métricas |
 | 4 · Modelo estadístico | 6 abr – 10 may | Regresión logística → gradient boosting; validación temporal; comparar contra CAMS | `scikit-learn`, pipelines, métricas (Brier, AUC-PR) | Modelo que supera a baseline y a CAMS (o informe de por qué no) |
