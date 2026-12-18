@@ -1,0 +1,7 @@
+{
+  "_nota": "Coordenadas en grados decimales (WGS84). Latitud sur y longitud oeste son negativas.",
+  "rosario_centro": {"lat": -32.9468, "lon": -60.6393},
+  "aeropuerto_saar": {"lat": -32.9036, "lon": -60.7850, "icao": "SAAR"},
+  "victoria": {"lat": -32.6184, "lon": -60.1548},
+  "delta_centro_aprox": {"lat": -32.80, "lon": -60.35}
+}

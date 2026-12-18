@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Islas del Delta frente a Rosario (aproximado)",
+        "nota": "Polígono grueso para la Fase 1. Se refina en la Fase 2 con imágenes satelitales y focos históricos."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-60.62, -32.40], [-60.10, -32.40], [-59.90, -32.80],
+          [-60.05, -33.30], [-60.55, -33.30], [-60.62, -32.95],
+          [-60.62, -32.40]
+        ]]
+      }
+    }
+  ]
+}
