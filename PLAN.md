@@ -18,7 +18,7 @@ humo en Rosario ≈ fuente activa  ×  transporte hacia la ciudad  ×  poca disp
 ```
 
 - **Fuente**: focos de calor y su potencia radiativa (FRP) en un polígono del Delta frente a Rosario/Victoria.
-- **Transporte**: dirección y velocidad del viento en superficie y en 850 hPa; el Delta está al este, así que el sector E es el crítico.
+- **Transporte**: dirección y velocidad del viento a 10 m y 100 m; el Delta está al este, así que el sector E es el crítico.
 - **Dispersión**: altura de la capa límite planetaria (PBL), humedad, hora del día.
 - **Condición de fondo**: nivel del río Paraná (bajante ⇒ más superficie combustible).
 
@@ -28,8 +28,8 @@ humo en Rosario ≈ fuente activa  ×  transporte hacia la ciudad  ×  poca disp
 |---|---|---|---|
 | Focos de calor + FRP | NASA FIRMS (VIIRS S-NPP/NOAA-20/21, MODIS) | API REST, `MAP_KEY` gratuita | Variable de fuente |
 | Meteorología histórica y pronóstico | Open-Meteo (archivo ERA5 + modelos de pronóstico) | API REST, sin clave | Transporte y dispersión |
-| Calidad de aire modelada (PM2.5, PM10) | Open-Meteo Air Quality (CAMS global, 0,4°) | API REST, sin clave; historia solo desde 2022–2023 | **Baseline a superar** (años previos: reanálisis CAMS EAC4, a evaluar) |
-| Etiqueta "hubo humo" | METAR del aeropuerto de Rosario (SAAR): código `FU` (humo), `HZ`, visibilidad | Iowa Environmental Mesonet (cobertura pendiente); plan B: NOAA ISD | Verdad de campo |
+| Calidad de aire modelada (PM2.5, PM10) | Open-Meteo Air Quality (CAMS global, 0,4°) | API REST, sin clave; historia desde agosto de 2022 | **Baseline a superar** (años previos: reanálisis CAMS EAC4, a evaluar) |
+| Etiqueta "hubo humo" | METAR del aeropuerto de Rosario (SAAR): código `FU` (humo), `HZ`, visibilidad | NOAA Global Hourly (**cobertura verificada** hasta ago 2025); IEM para lo posterior, pendiente | Verdad de campo |
 | PM2.5 medido | Rosario **no tiene red continua**; sensores sueltos y red municipal en desarrollo | Variable | Opcional |
 | Fechas con humo publicadas | Estudios 2020–2022 (ver `docs/contexto.md`) | Papers | Validar las etiquetas METAR |
 | Nivel del río | INA / Prefectura (altura en puerto Rosario) | Descarga / scraping | Variable de fondo |
@@ -69,7 +69,7 @@ Supuesto: **~6–8 h semanales**. Se ajusta tras la Fase 1 según el ritmo real.
 | Fase | Fechas | Objetivo técnico | Python que se aprende | Entregable |
 |---|---|---|---|---|
 | 0 · Setup | 18 dic – 4 ene | Entorno, repo, cuentas, lectura de contexto | Sintaxis, tipos, funciones, módulos, `uv` | Script "hola Delta" que lee coordenadas y calcula distancias |
-| 1 · Ingesta | 5 ene – 1 feb | Primero: prueba de cobertura de SAAR. Después: descargar FIRMS, Open-Meteo y METAR 2019–2026 | HTTP, JSON, `pathlib`, manejo de errores, `pandas` básico | `data/raw/` reproducible con un comando |
+| 1 · Ingesta | 5 ene – 1 feb | Primero: ¿SAAR registra `FU` en días con humo conocido? Después: descargar FIRMS, Open-Meteo y METAR 2019–2026 | HTTP, JSON, `pathlib`, manejo de errores, `pandas` básico | `data/raw/` reproducible con un comando |
 | 2 · Exploración y etiquetas | 2 feb – 1 mar | Definir "evento de humo"; mapas de focos; rosa de vientos en días con humo | `groupby`, fechas y zonas horarias, `matplotlib`, `geopandas` | Notebook de EDA + dataset etiquetado |
 | 3 · Baseline físico | 2 mar – 5 abr | Regla: focos activos ∧ viento del sector Delta ∧ PBL baja; luego trayectorias simples | `numpy`, vectorización, tests con `pytest` | Baseline con métricas |
 | 4 · Modelo estadístico | 6 abr – 10 may | Regresión logística → gradient boosting; validación temporal; comparar contra CAMS | `scikit-learn`, pipelines, métricas (Brier, AUC-PR) | Modelo que supera a baseline y a CAMS (o informe de por qué no) |
@@ -91,10 +91,10 @@ Supuesto: **~6–8 h semanales**. Se ajusta tras la Fase 1 según el ritmo real.
 |---|---|
 | Toda la lógica en Python: descarga, limpieza, features, modelos | Andamiaje: `pyproject.toml`, `.gitignore`, config de ruff/pytest, workflows de CI |
 | Tests de sus funciones | Datos estáticos repetitivos (polígono GeoJSON del Delta, catálogos de estaciones) |
-| Decisiones de modelado | Revisión de código, explicación de errores, propuesta de ejercicios con pistas |
-| | Documentación y actualización de este plan |
+| Decisiones de modelado e **investigación**: leer papers y manuales, revisar casos a mano (`docs/cuaderno.md`) | Revisión de código, explicación de errores, propuesta de ejercicios con pistas |
+| | Guías por fase, documentación, verificación técnica de fuentes y actualización de este plan |
 
-Dinámica por tarea: **Claude propone el objetivo y la firma de la función → el autor implementa → Claude revisa** (sin reescribir salvo pedido explícito).
+Dinámica por tarea: **Claude propone el objetivo y la firma de la función → el autor implementa → Claude revisa** (sin reescribir salvo pedido explícito). La guía vigente es `docs/fase-1.md`.
 
 ## 7. Recursos de aprendizaje
 

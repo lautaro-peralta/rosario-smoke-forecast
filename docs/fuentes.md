@@ -1,31 +1,32 @@
-# Verificación de fuentes de datos (18 dic 2026)
+# Verificación de fuentes de datos
 
-Verificado con búsquedas web y documentación pública. Desde el entorno de Claude no se pudieron
-abrir directamente IEM, Open-Meteo, OpenAQ ni rosario.gob.ar (red restringida), así que lo
-marcado como **pendiente** se confirma con el primer script de la Fase 1.
+Primera versión: 18 dic 2026. Revisada el 23 dic 2026 leyendo los archivos públicos en S3 de NOAA y
+Open-Meteo. IEM, FIRMS y la API de Open-Meteo no son accesibles desde el entorno de Claude.
 
 ## Resumen
 
 | Fuente | Estado | Conclusión |
 |---|---|---|
-| METAR SAAR (Iowa Environmental Mesonet) | **Pendiente** | IEM tiene un archivo METAR mundial y sin cuenta; no se pudo confirmar que incluya SAAR ni desde cuándo |
-| NASA FIRMS | Confirmado | Clave gratuita; 5000 transacciones cada 10 min; ventana de días por consulta limitada |
-| Open-Meteo, calidad de aire (CAMS) | Confirmado con matices | Global a 0,4° (~44 km), pronóstico de ~4,5–5 días; **historia solo desde 2022–2023** |
-| Open-Meteo, meteorología (ERA5) | Pendiente de detalle | Uso estándar; confirmar `boundary_layer_height` y viento en 850 hPa |
-| PM2.5 medido en Rosario | **No existe red continua** | Solo campañas y sensores sueltos; la red municipal está en desarrollo |
+| METAR de SAAR, NOAA Global Hourly | **Verificado con datos** | Más del 96 % de las horas entre 2018 y 2024; termina el 24 ago 2025 |
+| METAR de SAAR, IEM | Pendiente | Necesario para el período posterior a agosto de 2025 |
+| NASA FIRMS | Según documentación | Clave gratuita; 5000 transacciones cada 10 min; pocos días por consulta |
+| Open-Meteo, calidad de aire (CAMS) | **Verificado en el archivo** | Global a 0,4°; PM2.5 y PM10 desde el 31 jul 2022 |
+| Open-Meteo, ERA5 | **Verificado en el archivo** | Hay altura de capa límite y viento a 10 m y 100 m; **no hay 850 hPa** |
+| PM2.5 medido en Rosario | Sin red continua | Campañas y sensores sueltos; red municipal en desarrollo |
 
 ## Detalle
 
 ### 1. METAR del aeropuerto de Rosario (SAAR)
-- IEM mantiene un archivo METAR de larga duración, accesible sin cuenta
-  ([METplus: METAR Data](https://metplus.readthedocs.io/en/latest/Verification_Datasets/datasets/metar_isu.html),
-  [IEM: lista de datasets](https://mesonet.agron.iastate.edu/info/datasets/metar.html)).
-  La cobertura de cada estación varía; no se encontró una página que confirme SAAR.
-- SAAR emite METAR horarios activos (ejemplo actual en [metar.cloud](https://metar.cloud/airport/SAAR)).
-- **Plan B** si IEM no tiene SAAR o tiene huecos: NOAA NCEI *Integrated Surface Database*
-  (ISD / Global Hourly), que incluye estaciones internacionales con código de tiempo presente.
-- **Primera tarea de la Fase 1**: descargar 3 días de agosto de 2022 de SAAR desde IEM y contar
-  cuántos reportes traen `FU` o `HZ`.
+- Estación NOAA `87480099999`. URL: `https://noaa-global-hourly-pds.s3.amazonaws.com/{anio}/87480099999.csv`
+- Horas con al menos un reporte de cualquier tipo:
+
+| 2005 | 2006 | 2007 | 2008 | 2009 | 2010–2014 | 2015–2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 91 % | 75 % | 59 % | **29 %** | 34 % | 94–97 % | 87–92 % | 99 % | 99,7 % | 99,7 % | 99 % | 99,6 % | 99 % | 96 % |
+
+- 2008 está muy incompleto: no sirve para estudiar ese año con esta fuente.
+- `REM` incluye el METAR crudo. Una misma hora puede tener varios reportes de distinto tipo.
+- **Sin analizar a propósito**: si esos METAR informan humo. Es la Misión 1 de `docs/fase-1.md`.
 
 ### 2. NASA FIRMS
 - Límite: 5000 transacciones cada 10 minutos por `MAP_KEY`; las consultas grandes cuentan como
@@ -41,12 +42,10 @@ marcado como **pendiente** se confirma con el primer script de la Fase 1.
 ### 3. Open-Meteo, calidad de aire (CAMS)
 - Dominio `cams_global`: 0,4°, horario, pronóstico de ~4,5 días, actualizado cada 12 h
   ([open-meteo/open-data](https://github.com/open-meteo/open-data/blob/main/README.md)).
-- **Historia corta**: según una fuente, desde el 15 dic 2023; otra reporta datos desde agosto de 2022
-  ([issue en GitHub](https://github.com/cyanheads/open-meteo-mcp-server/issues/128)).
-  Hay que confirmarlo con una consulta real.
-- **Consecuencia**: CAMS vía Open-Meteo sirve como baseline solo en 2022/2023 en adelante. Para comparar
-  en años anteriores existe la reanálisis **CAMS EAC4** (desde 2003) en el Atmosphere Data Store de
-  Copernicus, que requiere cuenta. Se decide en la Fase 4.
+- **Historia**: el archivo público `openmeteo` en S3 tiene PM2.5 (sin bloques faltantes) y PM10 desde el
+  31 jul 2022. Cubre el episodio de septiembre de 2022. Falta confirmar que la API sirva todo ese período.
+- **Consecuencia**: como baseline sirve desde agosto de 2022. Para años anteriores existe el reanálisis
+  **CAMS EAC4** (desde 2003), que requiere cuenta en Copernicus. Se decide en la Fase 4.
 - Documentación: [Air Quality API](https://open-meteo.com/en/docs/air-quality-api).
 
 ### 4. PM2.5 medido en Rosario
@@ -57,11 +56,12 @@ marcado como **pendiente** se confirma con el primer script de la Fase 1.
 - Existe un sensor comunitario en zona sur ([ThingSpeak](https://thingspeak.mathworks.com/channels/566431)).
 - No se encontró evidencia de estaciones de Rosario en OpenAQ.
 - **Consecuencia**: OpenAQ pasa de "validación" a "opcional". La etiqueta METAR deja de ser una idea
-  ingeniosa y pasa a ser **la única verdad de campo larga disponible**.
+  ingeniosa y pasa a ser **la única verdad de campo larga que encontramos**.
 
 ## Cambios al plan
-1. OpenAQ deja de ser una cuenta necesaria en la Fase 0.
-2. La Fase 1 arranca con un script de prueba de cobertura de SAAR antes de descargar todo.
-3. Las fechas con humo que citan estudios publicados (ver `docs/contexto.md`) se usan para
-   **validar las etiquetas METAR** en la Fase 2.
-4. Baseline CAMS: Open-Meteo para 2022/2023 en adelante; EAC4 se evalúa en la Fase 4.
+1. OpenAQ deja de ser una cuenta necesaria.
+2. NOAA pasa a ser la fuente principal de METAR; IEM queda para lo posterior a agosto de 2025.
+3. Se reemplaza el viento a 850 hPa por el de 100 m, disponible en ERA5 vía Open-Meteo.
+4. Las fechas con humo de estudios publicados validan las etiquetas METAR en la Fase 2.
+5. Se corrigió el polígono del Delta: la primera versión incluía costa santafesina (Arroyo Seco) y
+   Villa Constitución, zona industrial que podía aportar focos que no son quemas.

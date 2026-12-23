@@ -1,7 +1,11 @@
 # rosario-smoke-forecast
 
 Pronóstico probabilístico de humo de quemas del Delta del Paraná en Rosario (Argentina).
-Ver [PLAN.md](PLAN.md) para objetivos, fuentes de datos y cronograma.
+
+- [PLAN.md](PLAN.md): objetivos y cronograma.
+- [docs/fase-1.md](docs/fase-1.md): **qué hacer ahora**.
+- [docs/cuaderno.md](docs/cuaderno.md): investigación y decisiones.
+- [docs/fuentes.md](docs/fuentes.md) y [docs/contexto.md](docs/contexto.md): datos y bibliografía.
 
 ## Puesta en marcha
 

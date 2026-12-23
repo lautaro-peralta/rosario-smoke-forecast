@@ -1,7 +1,8 @@
 # Contexto científico: quemas del Delta y humo en Rosario
 
-Lectura de la Fase 0. Las cifras de prensa están marcadas como tales: hay que verificarlas en los
-artículos originales antes de citarlas.
+**Mapa de lectura, no reemplazo de la lectura.** Lo armó Claude con resúmenes de búsqueda, sin leer los
+artículos completos. Cada cifra se verifica en la fuente original antes de usarla; las conclusiones van en
+`docs/cuaderno.md`.
 
 ## Qué se quema y por qué
 - Las islas del Delta del Paraná frente a Rosario son humedales con pastizales. Las quemas se usan
